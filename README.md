@@ -116,7 +116,8 @@ python3 -m venv venv
 source venv/bin/activate                 # you'll see (venv) in your prompt
 
 pip install --upgrade pip
-pip install -r requirements.txt          # ~3–5 min first time (compiles nothing; all wheels)
+pip install -r requirements-dev.txt      # ~3–5 min first time (compiles nothing; all wheels)
+                                         # (requirements.txt = runtime-only set that Vercel installs)
 ```
 
 **Prophet needs a compiled CmdStan backend, installed separately, once:**

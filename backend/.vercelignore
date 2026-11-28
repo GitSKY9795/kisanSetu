@@ -1,0 +1,12 @@
+# Never upload secrets, local databases or environments to Vercel
+.env
+.env.*
+*firebase-adminsdk*.json
+serviceAccountKey.json
+*.db
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+tests/
+app/ml/models/prophet_*.json

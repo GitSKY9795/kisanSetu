@@ -1,0 +1,27 @@
+# Everything for local development, tests, training and Firebase SQL Connect.
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+
+# Firebase SQL Connect (Data Connect) Cloud SQL instance — see docs/FIREBASE_SQL_CONNECT.md
+cloud-sql-python-connector[pg8000]>=1.12
+alembic==1.13.3
+
+# SHAP explanations for the decision model. Optional at runtime: decision_engine falls back
+# to the bundled global feature importances when it is not installed (as on Vercel).
+shap==0.46.0
+# Used by the offline training scripts (app/ml/train_*.py).
+scikit-learn==1.5.2
+# Prophet is only needed to retrain price models offline (app/ml/train_price_model.py);
+# the running app forecasts from each crop's price history without it.
+# cmdstanpy<1.3.0
+# prophet==1.1.6
+
+# --- Computer vision (crop quality grading) ---
+# NOTE: quality_grading.py currently SIMULATES YOLOv8 inference (no image model is
+# actually loaded), so ultralytics/torch are NOT required to run this prototype.
+# ultralytics==8.3.0
+
+# --- Dev / test ---
+pytest==8.3.3
+pytest-asyncio==0.24.0
+python-dotenv==1.0.1

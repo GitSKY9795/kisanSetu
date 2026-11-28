@@ -1,0 +1,31 @@
+{
+  "engine": "XGBoost",
+  "feature_names": [
+    "current_price",
+    "predicted_price_7d",
+    "price_volatility_30d",
+    "storage_capacity_kg",
+    "quantity_kg",
+    "days_since_harvest",
+    "distance_to_nearest_buyer_km",
+    "rain_probability_pct",
+    "demand_score",
+    "price_change_pct",
+    "has_storage",
+    "expected_gain_per_kg"
+  ],
+  "mean_abs_shap": [
+    0.021073,
+    0.016625,
+    0.007054,
+    0.104142,
+    0.039032,
+    0.211268,
+    0.012792,
+    0.84598,
+    0.633823,
+    1.523656,
+    0.876729,
+    0.229446
+  ]
+}

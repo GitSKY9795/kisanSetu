@@ -8,10 +8,12 @@ Three ways to point the backend at a database, in order of preference:
   2. DATABASE_URL set to postgresql://... -> any PostgreSQL (e.g. the Data Connect emulator).
   3. Otherwise the local SQLite file, for zero-setup development.
 """
+import os
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 
@@ -38,8 +40,13 @@ if settings.CLOUD_SQL_INSTANCE:
     db_url = f"cloudsql://{settings.CLOUD_SQL_INSTANCE}/{settings.DB_NAME}"
 else:
     db_url = settings.DATABASE_URL
+    if db_url.startswith("postgres://"):  # SQLAlchemy only accepts the postgresql:// scheme
+        db_url = "postgresql://" + db_url[len("postgres://"):]
     connect_args = {"check_same_thread": False} if db_url.startswith("sqlite") else {}
-    engine = create_engine(db_url, pool_pre_ping=True, connect_args=connect_args)
+    # Serverless (Vercel): each instance may be frozen or discarded at any time, so don't hold
+    # idle connections — Neon's pooled endpoint (-pooler host) does the pooling instead.
+    pool_args = {"poolclass": NullPool} if os.getenv("VERCEL") and not db_url.startswith("sqlite") else {}
+    engine = create_engine(db_url, pool_pre_ping=True, connect_args=connect_args, **pool_args)
 
 IS_POSTGRES = engine.dialect.name == "postgresql"
 

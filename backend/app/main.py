@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -60,7 +62,9 @@ app.include_router(routes_grievances.router)
 @app.on_event("startup")
 def keep_mandi_history_current():
     # Tops up data/agmarknet/ (the demand model's input) with the latest days, in the background.
-    if settings.AGMARKNET_API_KEY:
+    # Skipped on Vercel: its filesystem is read-only and background threads are frozen between
+    # requests, so the history is refreshed locally and committed instead.
+    if settings.AGMARKNET_API_KEY and not os.getenv("VERCEL"):
         from app.ml.agmarknet_history import start_background_refresh
 
         start_background_refresh()

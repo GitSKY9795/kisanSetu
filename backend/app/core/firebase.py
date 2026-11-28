@@ -3,6 +3,7 @@ Firebase Admin SDK bootstrap + ID token verification.
 Single identity provider for every role (Farmer/Buyer/FPO/Admin) — mirrors what
 backend-node/firebaseAdmin.js used to do, now inside the one backend.
 """
+import json
 import logging
 import os
 
@@ -33,8 +34,13 @@ def _get_app() -> firebase_admin.App:
         return _app
 
     cred_path = settings.GOOGLE_APPLICATION_CREDENTIALS or os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+    cred_json = settings.FIREBASE_SERVICE_ACCOUNT_JSON or os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
     options = {"projectId": settings.FIREBASE_PROJECT_ID} if settings.FIREBASE_PROJECT_ID else None
-    if cred_path and os.path.exists(cred_path):
+    if cred_json.strip():
+        # Serverless hosts (Vercel) have no key file on disk — the service-account JSON is
+        # pasted into an environment variable instead.
+        _app = firebase_admin.initialize_app(credentials.Certificate(json.loads(cred_json)), options)
+    elif cred_path and os.path.exists(cred_path):
         _app = firebase_admin.initialize_app(credentials.Certificate(cred_path), options)
     else:
         # Falls back to Application Default Credentials (GOOGLE_APPLICATION_CREDENTIALS env

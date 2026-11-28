@@ -32,6 +32,8 @@ try:
         DB_PASSWORD: str = ""
         FIREBASE_PROJECT_ID: str = ""
         GOOGLE_APPLICATION_CREDENTIALS: str = ""
+        # Full service-account JSON as a string — used instead of the key file on Vercel.
+        FIREBASE_SERVICE_ACCOUNT_JSON: str = ""
         GEMINI_API_KEY: str = ""
         BHASHINI_API_KEY: str = ""
         BHASHINI_USER_ID: str = ""
@@ -56,6 +58,7 @@ except Exception:
         DB_PASSWORD = os.getenv("DB_PASSWORD", "")
         FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
         GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+        FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
         GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
         BHASHINI_API_KEY = os.getenv("BHASHINI_API_KEY", "")
         BHASHINI_USER_ID = os.getenv("BHASHINI_USER_ID", "")

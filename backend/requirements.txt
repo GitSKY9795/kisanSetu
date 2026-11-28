@@ -1,16 +1,15 @@
+# Runtime dependencies — what the deployed API needs (Vercel installs exactly this file).
+# Training, tests and the Firebase SQL Connect connector live in requirements-dev.txt.
+
 # --- Web framework ---
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
-websockets==13.1
 pydantic>=2.12.5,<3.0.0
 pydantic-settings==2.5.2
 
 # --- Database ---
 sqlalchemy==2.0.35
 psycopg2-binary>=2.9.10
-# Firebase SQL Connect (Data Connect) Cloud SQL instance — see docs/FIREBASE_SQL_CONNECT.md
-cloud-sql-python-connector[pg8000]>=1.12
-alembic==1.13.3
 
 # --- Auth ---
 # Firebase Authentication (email link verification + password, on the frontend) is the
@@ -19,23 +18,12 @@ alembic==1.13.3
 firebase-admin==6.5.0
 python-multipart==0.0.9
 
-# --- AI / ML ---
+# --- AI / ML (inference only) ---
 pandas==2.2.3
 numpy==1.26.4
-# Prophet is only needed to retrain price models offline (app/ml/train_price_model.py);
-# the running app forecasts from each crop's price history without it.
-# cmdstanpy<1.3.0
-# prophet==1.1.6
-xgboost==2.1.1
-scikit-learn==1.5.2
-shap==0.46.0
-
-# --- Computer vision (crop quality grading) ---
-# NOTE: quality_grading.py currently SIMULATES YOLOv8 inference (no image model is
-# actually loaded), so ultralytics/torch are NOT required to run this prototype.
-# Uncomment below only if you wire up a real YOLOv8 model — it pulls in PyTorch
-# (multi-GB download) so it's kept optional to keep first-time setup fast.
-# ultralytics==8.3.0
+# CPU-only build of XGBoost: same `import xgboost`, without the ~200 MB NVIDIA NCCL
+# library the default wheel pulls in on Linux (keeps the Vercel bundle under its limit).
+xgboost-cpu==2.1.1
 
 # --- AI assistant ---
 # The assistant calls the Gemini REST API directly with httpx (app/agents/grounded.py),
@@ -43,8 +31,3 @@ shap==0.46.0
 
 # --- HTTP clients for external APIs (Agmarknet, e-NAM, Open-Meteo, OpenRouteService, BHASHINI) ---
 httpx>=0.28.1,<1.0.0
-
-# --- Dev / test ---
-pytest==8.3.3
-pytest-asyncio==0.24.0
-python-dotenv==1.0.1

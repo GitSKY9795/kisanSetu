@@ -25,6 +25,9 @@ backend/*.db
 # ML artifacts
 backend/app/ml/models/*.json
 !backend/app/ml/models/.gitkeep
+# ...except the trained models the deployed API loads (Vercel deploys from git).
+!backend/app/ml/models/decision_model*.json
+!backend/app/ml/models/demand_model*.json
 
 # Flutter
 mobile/**/build/

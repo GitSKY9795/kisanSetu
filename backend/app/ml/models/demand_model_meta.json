@@ -1,0 +1,73 @@
+{
+  "engine": "XGBoost",
+  "source": "AGMARKNET (data.gov.in) daily mandi prices",
+  "labels": [
+    "LOW",
+    "MEDIUM",
+    "HIGH"
+  ],
+  "features": [
+    "ret_7d",
+    "ret_14d",
+    "ret_30d",
+    "dev_90d",
+    "volatility_14d",
+    "spread",
+    "arrivals_ratio",
+    "local_vs_national"
+  ],
+  "horizon_days": 14,
+  "thresholds": {
+    "wheat": 0.02,
+    "onion": 0.0927,
+    "potato": 0.0642,
+    "tomato": 0.1,
+    "cotton": 0.0355,
+    "soybean": 0.0349,
+    "maize": 0.0354,
+    "paddy": 0.0532,
+    "rice": 0.0381,
+    "mustard": 0.02
+  },
+  "trained_at": "2026-10-23T06:08:20+00:00",
+  "data_from": "2024-12-08",
+  "data_to": "2026-10-08",
+  "n_rows": 16051,
+  "test_from": "2026-05-28",
+  "test_metrics": {
+    "model": {
+      "accuracy": 0.456,
+      "macro_f1": 0.422
+    },
+    "baseline_majority": {
+      "accuracy": 0.547,
+      "macro_f1": 0.236
+    },
+    "baseline_trend_continues": {
+      "accuracy": 0.471,
+      "macro_f1": 0.388
+    }
+  },
+  "test_accuracy_per_crop": {
+    "cotton": 0.266,
+    "maize": 0.362,
+    "mustard": 0.509,
+    "onion": 0.407,
+    "paddy": 0.664,
+    "potato": 0.311,
+    "rice": 0.778,
+    "soybean": 0.356,
+    "tomato": 0.382,
+    "wheat": 0.535
+  },
+  "feature_importance": {
+    "volatility_14d": 0.277,
+    "ret_14d": 0.1297,
+    "spread": 0.1278,
+    "local_vs_national": 0.1221,
+    "ret_30d": 0.1015,
+    "dev_90d": 0.092,
+    "ret_7d": 0.081,
+    "arrivals_ratio": 0.0689
+  }
+}
