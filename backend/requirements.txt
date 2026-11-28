@@ -24,6 +24,9 @@ numpy==1.26.4
 # CPU-only build of XGBoost: same `import xgboost`, without the ~200 MB NVIDIA NCCL
 # library the default wheel pulls in on Linux (keeps the Vercel bundle under its limit).
 xgboost-cpu==2.1.1
+# Required at runtime: xgb.XGBClassifier (used to load both trained models) is XGBoost's
+# scikit-learn wrapper and refuses to construct without it.
+scikit-learn==1.5.2
 
 # --- AI assistant ---
 # The assistant calls the Gemini REST API directly with httpx (app/agents/grounded.py),

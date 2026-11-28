@@ -12,7 +12,10 @@ Design:
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
+
+logger = logging.getLogger("kisansetu.decision")
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / "ml" / "models"
 MODEL_PATH = MODEL_DIR / "decision_model.json"
@@ -37,6 +40,7 @@ FEATURE_COLUMNS = [
 def _load_xgb_model():
     """Load XGBoost model. Returns (None, None) if not yet trained."""
     if not MODEL_PATH.exists() or not LABELS_PATH.exists():
+        logger.warning("Decision model files not found at %s; using the rule-based engine", MODEL_PATH)
         return None, None
     try:
         import xgboost as xgb
@@ -47,6 +51,7 @@ def _load_xgb_model():
             labels = json.load(f)
         return model, labels
     except Exception:
+        logger.exception("Could not load the decision model from %s; using the rule-based engine", MODEL_PATH)
         return None, None
 
 
@@ -72,12 +77,23 @@ def _get_shap_explanation(model, features_dict: dict, labels: list[str]) -> dict
     """
     try:
         import numpy as np
-        import shap
         import pandas as pd
 
         all_features = FEATURE_COLUMNS + ["price_change_pct", "has_storage", "expected_gain_per_kg"]
         available = [c for c in all_features if c in features_dict]
         X = pd.DataFrame([{c: features_dict.get(c, 0.0) for c in available}])
+
+        try:
+            import shap
+        except ImportError:
+            # No shap package (e.g. on Vercel): XGBoost computes the same TreeSHAP values
+            # natively. Multiclass output is (n_samples, n_classes, n_features + 1 bias).
+            import xgboost as xgb
+
+            contribs = np.asarray(model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True))
+            pred_class_idx = int(model.predict(X)[0])
+            sv = contribs[0, pred_class_idx, :-1] if contribs.ndim == 3 else contribs[0, :-1]
+            return {feat: round(float(val), 4) for feat, val in zip(available, sv)}
 
         explainer = shap.TreeExplainer(model)
         shap_values = explainer.shap_values(X)

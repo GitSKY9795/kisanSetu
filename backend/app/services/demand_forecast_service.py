@@ -12,6 +12,7 @@ Sell-Decision engine always gets a demand score. `engine` in the result says whi
 from __future__ import annotations
 
 import json
+import logging
 from functools import lru_cache
 from pathlib import Path
 
@@ -53,6 +54,7 @@ def _load_model(mtime: float):
         model.load_model(str(MODEL_PATH))
         return model, json.loads(META_PATH.read_text())
     except Exception:
+        logging.getLogger("kisansetu.demand").exception("Could not load the demand model from %s", MODEL_PATH)
         return None, None
 
 

@@ -9,8 +9,6 @@ alembic==1.13.3
 # SHAP explanations for the decision model. Optional at runtime: decision_engine falls back
 # to the bundled global feature importances when it is not installed (as on Vercel).
 shap==0.46.0
-# Used by the offline training scripts (app/ml/train_*.py).
-scikit-learn==1.5.2
 # Prophet is only needed to retrain price models offline (app/ml/train_price_model.py);
 # the running app forecasts from each crop's price history without it.
 # cmdstanpy<1.3.0
