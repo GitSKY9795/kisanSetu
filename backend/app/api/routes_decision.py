@@ -2,7 +2,7 @@
 AI Sell Decision & Net Realization Comparison API Routes.
 """
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.services.decision_engine import recommend_action
 from app.services.net_realization import compare_buyer_offers
@@ -18,6 +18,8 @@ class DirectDecisionRequest(BaseModel):
     transport_cost_per_kg: float = 1.0
     storage_cost_per_kg: float = 0.5
     district: str = "Ujjain"
+    # Days since the crop was harvested (0 = not yet / today). Older stock is riskier to hold.
+    days_since_harvest: int = Field(0, ge=0, le=365)
 
 
 class OfferCompareRequest(BaseModel):
@@ -36,6 +38,7 @@ def get_sell_recommendation(req: DirectDecisionRequest):
         transport_cost_per_kg=req.transport_cost_per_kg,
         storage_cost_per_kg=req.storage_cost_per_kg,
         district=req.district,
+        days_since_harvest=req.days_since_harvest,
     )
 
 

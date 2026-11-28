@@ -982,5 +982,10 @@
  "Profile updated.": "प्रोफाईल अद्ययावत केले.",
  "Could not update your profile. Please try again.": "तुमचे प्रोफाइल अद्ययावत करणे शक्य झाले नाही. कृपया पुन्हा प्रयत्न करा.",
  "Edit Profile": "प्रोफाईल संपादित करा",
- "Save Changes": "बदल जतन करा"
+ "Save Changes": "बदल जतन करा",
+ "Rain risk is low this week (90001).": "या आठवड्यात पावसाचा धोका कमी आहे (90001).",
+ "Buyer demand in your area is moderate.": "तुमच्या भागात खरेदीदाराची मागणी मध्यम आहे.",
+ "Prices have swung about 90001 over the last 30 days.": "गेल्या 30 दिवसांत किमती सुमारे 90001ने वाढल्या आहेत.",
+ "Days Since Harvest": "कापणीपासूनचे दिवस",
+ "Prices have fluctuated by about 90001 over the last 30 days.": "गेल्या 30 दिवसांत किंमतींमध्ये सुमारे 90001 ने चढ-उतार झाला आहे."
 }

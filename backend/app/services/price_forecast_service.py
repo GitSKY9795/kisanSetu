@@ -38,21 +38,56 @@ def load_model(crop_name: str):
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 
 
-def _trend_ratio(crop_name: str, horizon_days: int) -> float | None:
-    """Expected price change (as a ratio) over `horizon_days`, learned from the crop's bundled
-    daily history. Scale-free, so it applies equally to the live per-quintal price. Uses the
-    last 60 days: a log-linear trend, damped for longer horizons, capped at +/-20 %.
-    Returns None when the crop has no history."""
+def _recent_prices(crop_name: str, days: int) -> pd.Series | None:
+    """The crop's last `days` daily modal prices, oldest first.
+
+    Prefers the real AGMARKNET all-India history (data/agmarknet/, also the demand model's
+    input), on a continuous daily calendar; falls back to the older bundled
+    data/<crop>_prices.csv files for crops not downloaded there."""
+    try:
+        from app.ml.demand_features import ALL_INDIA, _daily, crop_key, load_history
+
+        key = crop_key(crop_name)
+        history = load_history(key) if key else None
+        if history is not None:
+            daily = _daily(history, ALL_INDIA)
+            if daily is not None:
+                return daily["modal"].dropna().tail(days)
+    except Exception:
+        pass
     path = DATA_DIR / f"{crop_name.lower()}_prices.csv"
     if not path.exists():
         return None
     try:
-        df = pd.read_csv(path).dropna().tail(60)
-        if len(df) < 20 or (df["modal_price"] <= 0).any():
+        return pd.read_csv(path).dropna()["modal_price"].tail(days)
+    except Exception:
+        return None
+
+
+def price_volatility_30d(crop_name: str, default: float = 0.08) -> float:
+    """How much the crop's price has swung over the last 30 days: the coefficient of
+    variation (std / mean) of daily modal prices, kept within the 0.01-0.25 range the
+    decision model was trained on. `default` when there is too little history."""
+    prices = _recent_prices(crop_name, 30)
+    if prices is None or len(prices) < 10 or prices.mean() <= 0:
+        return default
+    return round(min(max(float(prices.std() / prices.mean()), 0.01), 0.25), 4)
+
+
+def _trend_ratio(crop_name: str, horizon_days: int) -> float | None:
+    """Expected price change (as a ratio) over `horizon_days`, learned from the crop's daily
+    history. Scale-free, so it applies equally to per-kg and per-quintal prices. Uses the
+    last 60 days: a log-linear trend, damped for longer horizons, capped at +/-20 %.
+    Returns None when the crop has no history."""
+    prices = _recent_prices(crop_name, 60)
+    if prices is None:
+        return None
+    try:
+        if len(prices) < 20 or (prices <= 0).any():
             return None
         import numpy as np
 
-        y = np.log(df["modal_price"].to_numpy(dtype=float))
+        y = np.log(prices.to_numpy(dtype=float))
         x = np.arange(len(y), dtype=float)
         slope = float(np.polyfit(x, y, 1)[0])  # log-price change per day
         damped_days = horizon_days ** 0.85  # trends fade the further out we look

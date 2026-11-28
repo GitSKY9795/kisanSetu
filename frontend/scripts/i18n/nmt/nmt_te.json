@@ -982,5 +982,10 @@
  "Profile updated.": "ప్రొఫైల్ నవీకరించబడింది.",
  "Could not update your profile. Please try again.": "మీ ప్రొఫైల్ను నవీకరించలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
  "Edit Profile": "ప్రొఫైల్ను సవరించండి",
- "Save Changes": "మార్పులను భద్రపరుచు"
+ "Save Changes": "మార్పులను భద్రపరుచు",
+ "Rain risk is low this week (90001).": "ఈ వారం వర్షపాతం ప్రమాదం తక్కువగా ఉంది (90001).",
+ "Buyer demand in your area is moderate.": "మీ ప్రాంతంలో కొనుగోలుదారుల డిమాండ్ మితంగా ఉంటుంది.",
+ "Prices have swung about 90001 over the last 30 days.": "గత 30 రోజుల్లో ధరలు దాదాపు 90001 పెరిగాయి.",
+ "Days Since Harvest": "పంటకోత నుండి రోజులు",
+ "Prices have fluctuated by about 90001 over the last 30 days.": "గత 30 రోజుల్లో ధరలలో దాదాపు 90001 వరకు హెచ్చుతగ్గులు ఉన్నాయి."
 }

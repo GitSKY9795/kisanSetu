@@ -982,5 +982,10 @@
  "Profile updated.": "প্রোফাইল হালনাগাদ করা হয়েছে।",
  "Could not update your profile. Please try again.": "আপনার প্রোফাইল হালনাগাদ করা যায়নি। দয়া করে আবার চেষ্টা করুন।",
  "Edit Profile": "প্রোফাইল সম্পাদনা করুন",
- "Save Changes": "পরিবর্তনগুলি সংরক্ষণ করুন"
+ "Save Changes": "পরিবর্তনগুলি সংরক্ষণ করুন",
+ "Rain risk is low this week (90001).": "এই সপ্তাহে বৃষ্টিপাতের ঝুঁকি কম (90001)।",
+ "Buyer demand in your area is moderate.": "আপনার এলাকায় ক্রেতার চাহিদা মাঝারি।",
+ "Prices have swung about 90001 over the last 30 days.": "গত 30 দিনে দাম প্রায় 90001 বেড়েছে।",
+ "Days Since Harvest": "ফসল কাটার পর থেকে দিন",
+ "Prices have fluctuated by about 90001 over the last 30 days.": "গত 30 দিনে দামের ওঠানামা হয়েছে প্রায় 90001 টাকা।"
 }

@@ -8,11 +8,9 @@ import { useLanguage } from "../context/LanguageContext.jsx";
 import { useAssistant } from "../context/AssistantContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useGeolocation } from "../hooks/useGeolocation.js";
-import { T } from "../i18n/mark.js";
 import { tServer, tStatus } from "../i18n/serverText.js";
 
 const CROPS = ["Wheat", "Onion", "Potato", "Tomato", "Cotton", "Soybean", "Maize"].map((value) => ({ value }));
-const DEFAULT_HARVEST_STATUS = T("Ready for Harvest (3 days)");
 
 export default function FarmerDashboard() {
   const { t, tn } = useLanguage();
@@ -31,7 +29,7 @@ export default function FarmerDashboard() {
     crop_name: "Wheat",
     quantity_kg: 500,
     district: "Ujjain",
-    harvest_date: DEFAULT_HARVEST_STATUS,
+    days_since_harvest: 0,
     storage_capacity_kg: 600,
   });
   const [districtTouched, setDistrictTouched] = useState(false);
@@ -118,6 +116,7 @@ export default function FarmerDashboard() {
         quantity_kg: Number(form.quantity_kg),
         storage_capacity_kg: Number(form.storage_capacity_kg),
         district: form.district,
+        days_since_harvest: Math.max(0, Math.round(Number(form.days_since_harvest) || 0)),
         transport_cost_per_kg: 1.0,
         storage_cost_per_kg: 0.5,
       });
@@ -349,11 +348,12 @@ export default function FarmerDashboard() {
                 />
               </div>
               <div>
-                <label className="block font-bold text-gray-700 mb-1">{t("Harvest Status")}</label>
+                <label className="block font-bold text-gray-700 mb-1">{t("Days Since Harvest")}</label>
                 <input
-                  type="text"
-                  name="harvest_date"
-                  value={form.harvest_date === DEFAULT_HARVEST_STATUS ? t(DEFAULT_HARVEST_STATUS) : form.harvest_date}
+                  type="number"
+                  min="0"
+                  name="days_since_harvest"
+                  value={form.days_since_harvest}
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded-xl p-2.5 text-sm font-bold text-gray-800"
                 />

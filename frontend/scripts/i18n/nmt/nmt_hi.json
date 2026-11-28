@@ -982,5 +982,10 @@
  "Profile updated.": "प्रोफ़ाइल अद्यतन की गई।",
  "Could not update your profile. Please try again.": "अपन प्रोफाइलकेँ अद्यतन नहि कऽ सकलाह। कृपया पुनः प्रयास करें।",
  "Edit Profile": "प्रोफाइल संपादित करें",
- "Save Changes": "परिवर्तनों को सहेजें"
+ "Save Changes": "परिवर्तनों को सहेजें",
+ "Rain risk is low this week (90001).": "इस सप्ताह वर्षा का खतरा कम है (90001)।",
+ "Buyer demand in your area is moderate.": "आपके क्षेत्र में खरीदार की मांग मध्यम है।",
+ "Prices have swung about 90001 over the last 30 days.": "पिछले 30 दिनों में कीमतें लगभग 90001 बढ़ी हैं।",
+ "Days Since Harvest": "फसल कटाई के बाद के दिन",
+ "Prices have fluctuated by about 90001 over the last 30 days.": "पिछले 30 दिनों में कीमतों में लगभग 90001 का उतार-चढ़ाव हुआ है।"
 }

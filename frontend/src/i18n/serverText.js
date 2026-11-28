@@ -34,6 +34,9 @@ const TEMPLATES = [
   T("Selling now prevents quality deterioration and price penalty."),
   T("Market prices are stable with minor expected fluctuation."),
   T("Short wait recommended to observe buyer demand trends before committing."),
+  T("Rain risk is low this week ({pct}%)."),
+  T("Buyer demand in your area is moderate."),
+  T("Prices have fluctuated by about {pct}% over the last 30 days."),
 
   // Sell-decision engine: action, engine, drivers
   T("SELL NOW"), T("WAIT"), T("STORE"), T("AGGREGATE"),

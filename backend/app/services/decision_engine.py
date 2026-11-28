@@ -114,38 +114,73 @@ def _get_shap_explanation(model, features_dict: dict, labels: list[str]) -> dict
         return {}
 
 
-def _human_readable_shap(shap_per_feat: dict[str, float]) -> list[str]:
-    """Convert SHAP values into plain-English sentences farmers can understand."""
-    messages = {
-        "price_change_pct": {
-            True: "Expected price rise is the key reason to hold your produce.",
-            False: "Expected price drop is pushing toward selling now.",
-        },
-        "has_storage": {
-            True: "Available storage is enabling the hold/aggregate option.",
-            False: "Lack of storage is limiting your options.",
-        },
-        "rain_probability_pct": {
-            True: "High chance of rain is a risk to stored produce.",
-            False: "",
-        },
-        "demand_score": {
-            True: "Good buyer demand in your area supports selling now.",
-            False: "Low buyer demand in your area suggests waiting.",
-        },
-        "days_since_harvest": {
-            True: "Crop has been harvested recently — holding is feasible.",
-            False: "Crop has been harvested a while ago — selling sooner is safer.",
-        },
-    }
-    explanations = []
-    sorted_feats = sorted(shap_per_feat.items(), key=lambda x: abs(x[1]), reverse=True)
-    for feat, val in sorted_feats[:4]:
-        if feat in messages:
-            positive = val > 0
-            msg = messages[feat].get(positive, "")
-            if msg:
-                explanations.append(msg)
+# SHAP features that describe the same fact, so a reason is given once per fact.
+_REASON_GROUP = {
+    "price_change_pct": "price", "expected_gain_per_kg": "price",
+    "predicted_price_7d": "price", "current_price": "price",
+    "has_storage": "storage", "storage_capacity_kg": "storage", "quantity_kg": "storage",
+    "rain_probability_pct": "rain",
+    "demand_score": "demand",
+    "days_since_harvest": "harvest",
+    "price_volatility_30d": "volatility",
+}
+
+
+def _reason_for(group: str, f: dict) -> str | None:
+    """A sentence stating what the farm's input actually is. Worded from the value, not
+    from a SHAP sign, so it can never claim the opposite of the data. Each sentence must
+    also be listed in frontend/src/i18n/serverText.js to be translated."""
+    if group == "price":
+        pct = f.get("price_change_pct", 0.0) * 100
+        if pct >= 1.0:
+            return f"Price is expected to rise by {pct:.1f}% in 7 days."
+        if pct <= -1.0:
+            return f"Price is forecast to fall {abs(pct):.1f}% this week."
+        return "Market prices are stable with minor expected fluctuation."
+    if group == "storage":
+        if f.get("has_storage"):
+            return f"You have enough storage ({f.get('storage_capacity_kg', 0):.0f} kg available)."
+        return "Lack of storage is limiting your options."
+    if group == "rain":
+        rain = f.get("rain_probability_pct", 0.0)
+        if rain > 60:
+            return "High chance of rain is a risk to stored produce."
+        return f"Rain risk is low this week ({rain:.0f}%)."
+    if group == "demand":
+        score = f.get("demand_score", 0.5)
+        if score > 0.75:
+            return "Buyer demand in your area is strong right now."
+        if score < 0.45:
+            return "Low buyer demand in your area suggests waiting."
+        return "Buyer demand in your area is moderate."
+    if group == "harvest":
+        days = int(f.get("days_since_harvest", 0))
+        if days > 14:
+            return f"Crop harvested {days} days ago — perishability risk is increasing."
+        return "Crop has been harvested recently — holding is feasible."
+    if group == "volatility":
+        return f"Prices have fluctuated by about {f.get('price_volatility_30d', 0.0) * 100:.0f}% over the last 30 days."
+    return None
+
+
+def _human_readable_shap(shap_per_feat: dict[str, float], features: dict | None = None) -> list[str]:
+    """Plain-language reasons for the chosen action.
+
+    SHAP values here are for the predicted class: a positive value means that input pushed
+    the model TOWARD the action it chose. Only those are reported, strongest first, each
+    described by its real value — so every reason supports the decision shown."""
+    features = features or {}
+    explanations, seen = [], set()
+    for feat, val in sorted(shap_per_feat.items(), key=lambda x: x[1], reverse=True):
+        if val <= 0 or len(explanations) == 4:
+            break
+        group = _REASON_GROUP.get(feat)
+        if group is None or group in seen:
+            continue
+        seen.add(group)
+        msg = _reason_for(group, features)
+        if msg:
+            explanations.append(msg)
     return explanations if explanations else ["Based on current market conditions and farm data."]
 
 
@@ -241,7 +276,7 @@ def recommend_action(
     district: str = "Central",
     days_since_harvest: int = 0,
     demand_score: float = 0.5,
-    price_volatility_30d: float = 0.08,
+    price_volatility_30d: float | None = None,
     distance_to_nearest_buyer_km: float = 20.0,
 ) -> dict:
     """
@@ -252,13 +287,15 @@ def recommend_action(
       net_realization_per_kg, logistics, demand_level,
       weather_condition, and full input echo for traceability.
     """
-    from app.services.price_forecast_service import forecast_price
+    from app.services.price_forecast_service import forecast_price, price_volatility_30d as crop_volatility
     from app.services.demand_forecast_service import get_demand_forecast
     from app.services.weather_service import get_weather_forecast
     from app.services.net_realization import calculate_net_realization
     from app.services.logistics_service import calculate_logistics
 
     predicted_price = forecast_price(crop_name, current_price_per_kg, horizon_days=7)
+    if price_volatility_30d is None:  # measured from the crop's real price history
+        price_volatility_30d = crop_volatility(crop_name)
     demand = get_demand_forecast(crop_name, district)
     weather = get_weather_forecast(district=district)
     rain_prob = weather.get("rain_probability_pct", 15.0)
@@ -293,7 +330,7 @@ def recommend_action(
             confidence = round(float(proba[pred_idx]), 3)
 
             shap_per_feat = _get_shap_explanation(model, features, labels)
-            reasons = _human_readable_shap(shap_per_feat)
+            reasons = _human_readable_shap(shap_per_feat, features)
             engine_used = "XGBoost"
         except Exception as e:
             action, confidence, reasons = _rule_based_decision(

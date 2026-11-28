@@ -982,5 +982,10 @@
  "Profile updated.": "சுயவிவரம் புதுப்பிக்கப்பட்டது.",
  "Could not update your profile. Please try again.": "உங்கள் சுயவிவரத்தைப் புதுப்பிக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
  "Edit Profile": "சுயவிவரத்தைத் திருத்து",
- "Save Changes": "மாற்றங்களைச் சேமி"
+ "Save Changes": "மாற்றங்களைச் சேமி",
+ "Rain risk is low this week (90001).": "இந்த வாரம் மழை அபாயம் குறைவாக உள்ளது (90001).",
+ "Buyer demand in your area is moderate.": "உங்கள் பகுதியில் வாங்குபவரின் தேவை மிதமானது.",
+ "Prices have swung about 90001 over the last 30 days.": "கடந்த 30 நாட்களில் விலைகள் சுமார் 90001 உயர்ந்துள்ளன.",
+ "Days Since Harvest": "அறுவடைக்குப் பிந்தைய நாட்கள்",
+ "Prices have fluctuated by about 90001 over the last 30 days.": "கடந்த 30 நாட்களில் விலைகளில் சுமார் 90001 சதவீதம் ஏற்ற இறக்கங்கள் ஏற்பட்டுள்ளன."
 }
