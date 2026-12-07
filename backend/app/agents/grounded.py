@@ -36,6 +36,13 @@ _cooldown_until: dict[str, float] = {}
 _cache: dict[tuple, tuple[float, str, str]] = {}
 CACHE_SECONDS = 15 * 60
 
+# Vercel kills the function at 60 s. The whole question (facts + model chain) must finish well
+# inside that so the offline engine can still answer when Gemini is slow or overloaded — a single
+# hung model request used to eat the entire budget and the farmer got a 504 instead of an answer.
+ANSWER_BUDGET_SECONDS = 38.0
+PER_MODEL_TIMEOUT_SECONDS = 15.0
+_GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
 INSTRUCTIONS = """You are KisanSetu's farming and market advisor for Indian farmers.
 
 Rules:
@@ -66,15 +73,28 @@ def _retry_seconds(status: int, body: str) -> float:
     return 45.0  # 5xx "high demand" / internal errors usually clear quickly
 
 
-async def _generate(prompt: str) -> tuple[str, str] | None:
-    """One request to the first model that answers. Returns (text, model) or None."""
+async def _generate(prompt: str, deadline: float | None = None) -> tuple[str, str] | None:
+    """One request to the first model that answers before `deadline` (time.time()).
+    Returns (text, model) or None."""
     if not settings.GEMINI_API_KEY:
         return None
+    if deadline is None:
+        deadline = time.time() + ANSWER_BUDGET_SECONDS
     base_config = {"temperature": 0.3, "maxOutputTokens": 2048}
-    async with httpx.AsyncClient(timeout=45) as client:
+    # Key goes in a header, not the URL: httpx logs every request URL, which put the key in the logs.
+    headers = {"x-goog-api-key": settings.GEMINI_API_KEY}
+
+    def _timeout() -> float | None:
+        remaining = deadline - time.time()
+        return None if remaining < 3 else min(PER_MODEL_TIMEOUT_SECONDS, remaining)
+
+    async with httpx.AsyncClient(headers=headers) as client:
         for model in MODEL_CHAIN:
             if _cooldown_until.get(model, 0) > time.time():
                 continue
+            if _timeout() is None:
+                print("[KisanSetu] answer time budget used up; skipping the remaining models")
+                break
             config = dict(base_config)
             if model.startswith("gemini"):
                 # "Thinking" spends the same output budget and cut answers off mid-sentence;
@@ -82,18 +102,12 @@ async def _generate(prompt: str) -> tuple[str, str] | None:
                 config["thinkingConfig"] = {"thinkingBudget": 0}
             payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": config}
             try:
-                resp = await client.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    params={"key": settings.GEMINI_API_KEY},
-                    json=payload,
-                )
-                if resp.status_code == 400 and "thinking" in resp.text.lower():
+                resp = await client.post(_GEMINI_URL.format(model=model), json=payload, timeout=_timeout())
+                # Some models (the flash-lite family) reject thinkingBudget with a bare
+                # "invalid argument" that never mentions thinking — retry any 400 without it.
+                if resp.status_code == 400 and "thinkingConfig" in payload["generationConfig"] and _timeout():
                     payload["generationConfig"].pop("thinkingConfig", None)
-                    resp = await client.post(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                        params={"key": settings.GEMINI_API_KEY},
-                        json=payload,
-                    )
+                    resp = await client.post(_GEMINI_URL.format(model=model), json=payload, timeout=_timeout())
             except httpx.HTTPError as exc:
                 _cooldown_until[model] = time.time() + 30
                 print(f"[KisanSetu] {model} request failed ({type(exc).__name__}); trying the next model")
@@ -267,6 +281,7 @@ async def grounded_answer(query_en: str, original: str | None, crop: str, quanti
             "response": "Sorry, I could not understand the question. Please ask again, for example: what is the price of onion today?",
             "engine": "KisanSetu assistant guidance",
         }
+    started = time.time()
     key = (re.sub(r"\W+", " ", query_en.lower()).strip(), crop.lower(), (district or "").lower())
     cached = _cache.get(key)
     if cached and time.time() - cached[0] < CACHE_SECONDS:
@@ -280,7 +295,7 @@ async def grounded_answer(query_en: str, original: str | None, crop: str, quanti
         + (f"\n(Farmer's own words before translation: {original})" if original and original.strip() != query_en.strip() else "")
         + "\n\nANSWER:"
     )
-    result = await _generate(prompt)
+    result = await _generate(prompt, deadline=started + ANSWER_BUDGET_SECONDS)
     if result is None:
         return None
     text, model = result
